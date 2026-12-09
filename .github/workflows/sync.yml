@@ -1,0 +1,41 @@
+name: Sync 實證地圖 from dementia-shorts
+
+# This repo only serves the public site https://ck5227.github.io/dementia/ .
+# The content is generated in ck5227/dementia-shorts (evidence/ folder) by the video
+# and weekly-update tasks. This workflow copies it here every hour, or on demand.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [sync]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ck5227/dementia-shorts
+          ref: main
+          path: _src
+          sparse-checkout: evidence
+      - name: Copy site and push if changed
+        run: |
+          rsync -a --delete --exclude '.git' --exclude '.github' --exclude '_src' --exclude '.nojekyll' --exclude 'README.md' --exclude 'CNAME' _src/evidence/ ./
+          rm -rf _src
+          touch .nojekyll
+          git add -A
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync 實證地圖 from dementia-shorts"
+          git push
