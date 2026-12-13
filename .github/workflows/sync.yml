@@ -2,10 +2,10 @@ name: Sync 實證地圖 from dementia-shorts
 
 # This repo only serves the public site https://ck5227.github.io/dementia/ .
 # The content is generated in ck5227/dementia-shorts (evidence/ folder) by the video
-# and weekly-update tasks. This workflow copies it here every hour, or on demand.
+# and weekly-update tasks. This workflow copies it here every 10 minutes, or on demand.
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [sync]
